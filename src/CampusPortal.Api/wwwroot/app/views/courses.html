@@ -1,0 +1,160 @@
+<section class="page-hero">
+  <div>
+    <p class="eyebrow">Catalogue</p>
+    <h1>Courses</h1>
+    <p class="muted">{{ vm.canManage ? 'Manage the official course records.' : 'Browse the official course catalogue.' }}</p>
+  </div>
+
+  <!-- Role-based UI: Teachers get the Add button, Students get a read-only notice -->
+  <button id="add-course-button" type="button" class="btn btn-primary" cp-require-role="Teacher" ng-click="vm.openCreate()">
+    + Add course
+  </button>
+  <div id="read-only-notice" class="readonly-note" role="note" cp-require-role="Student">
+    <strong>Read-only access.</strong> Students can view records; only teachers can make changes.
+  </div>
+</section>
+
+<div class="toolbar">
+  <input id="search-input" type="search" class="search" placeholder="Search by code, title or instructor…"
+         ng-model="vm.filters.search" ng-change="vm.onFiltersChanged()" aria-label="Search courses" />
+  <select id="department-filter" ng-model="vm.filters.departmentId" ng-change="vm.load()" aria-label="Filter by department">
+    <option value="">All departments</option>
+    <option ng-repeat="d in vm.departments track by d.departmentId" value="{{ d.departmentId }}">{{ d.name }}</option>
+  </select>
+  <span class="muted result-count" ng-if="!vm.loading">{{ vm.countLabel() }}</span>
+</div>
+
+<div id="courses-error" class="alert alert-error" role="alert" ng-if="vm.error">{{ vm.error }}</div>
+<div class="spinner-wrap" role="status" ng-if="vm.loading"><span class="spinner" aria-hidden="true"></span><span>Loading courses…</span></div>
+
+<div class="empty-state" id="empty-courses" ng-if="!vm.loading && !vm.error && !vm.courses.length">
+  <h3>No courses found</h3>
+  <p class="muted">Try a different search or department filter.</p>
+</div>
+
+<div class="table-wrap" ng-if="!vm.loading && !vm.error && vm.courses.length">
+  <table class="data-table" id="courses-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Course</th>
+        <th>Department</th>
+        <th>Instructor</th>
+        <th class="num">Credits</th>
+        <th class="num">Capacity</th>
+        <th>Starts</th>
+        <th class="actions-col" cp-require-role="Teacher">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="c in vm.courses track by c.courseId" data-testid="course-row-{{ c.courseCode }}">
+        <td><span class="code-chip">{{ c.courseCode }}</span></td>
+        <td>
+          <div class="cell-title">{{ c.title }}</div>
+          <div class="cell-sub" ng-if="c.description">{{ c.description }}</div>
+        </td>
+        <td><span class="dept-tag">{{ c.departmentCode || '—' }}</span> <span class="cell-sub-inline">{{ c.departmentName }}</span></td>
+        <td>{{ c.instructorName }}</td>
+        <td class="num">{{ c.credits }}</td>
+        <td class="num">{{ c.capacity }}</td>
+        <td class="nowrap">{{ c.startDate | cpDate }}</td>
+        <td class="actions-col" cp-require-role="Teacher">
+          <button type="button" class="btn btn-sm btn-outline" data-testid="edit-{{ c.courseCode }}" ng-click="vm.openEdit(c)">Edit</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-testid="delete-{{ c.courseCode }}" ng-click="vm.askDelete(c)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Create / edit modal (Teachers only) -->
+<div class="modal-backdrop" ng-if="vm.canManage && vm.form" ng-mousedown="$event.target === $event.currentTarget && vm.closeForm()">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width: 640px;">
+    <div class="modal-header">
+      <div>
+        <h2>{{ vm.editing.courseId ? 'Edit ' + vm.editing.courseCode : 'Add a new course' }}</h2>
+        <p class="muted">{{ vm.editing.courseId ? 'Update the course record and save your changes.' : 'Create a course record visible to all students and teachers.' }}</p>
+      </div>
+      <button type="button" class="icon-btn" aria-label="Close" ng-click="vm.closeForm()">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="course-form" name="courseForm" ng-submit="vm.save()" novalidate>
+        <div id="course-form-error" class="alert alert-error" role="alert" ng-if="vm.formError">{{ vm.formError }}</div>
+        <div class="grid-2">
+          <div class="field" ng-class="{ 'has-error': vm.formErrors.courseCode }">
+            <label for="courseCode">Course code</label>
+            <input id="courseCode" ng-model="vm.form.courseCode" placeholder="e.g. CSE330" maxlength="20" />
+            <span class="field-error" ng-if="vm.formErrors.courseCode">{{ vm.formErrors.courseCode }}</span>
+          </div>
+          <div class="field" ng-class="{ 'has-error': vm.formErrors.departmentId }">
+            <label for="departmentId">Department</label>
+            <select id="departmentId" ng-model="vm.form.departmentId">
+              <option value="">Select department…</option>
+              <option ng-repeat="d in vm.departments track by d.departmentId" value="{{ d.departmentId }}">{{ d.code }} — {{ d.name }}</option>
+            </select>
+            <span class="field-error" ng-if="vm.formErrors.departmentId">{{ vm.formErrors.departmentId }}</span>
+          </div>
+        </div>
+        <div class="field" ng-class="{ 'has-error': vm.formErrors.title }">
+          <label for="title">Course title</label>
+          <input id="title" ng-model="vm.form.title" placeholder="e.g. Cloud Computing" maxlength="150" />
+          <span class="field-error" ng-if="vm.formErrors.title">{{ vm.formErrors.title }}</span>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" rows="3" ng-model="vm.form.description" maxlength="1000" placeholder="Short summary of the syllabus"></textarea>
+          <span class="field-hint">Optional · up to 1000 characters</span>
+        </div>
+        <div class="grid-2">
+          <div class="field" ng-class="{ 'has-error': vm.formErrors.instructorName }">
+            <label for="instructorName">Instructor</label>
+            <input id="instructorName" ng-model="vm.form.instructorName" placeholder="e.g. Dr. Meera Raman" maxlength="100" />
+            <span class="field-error" ng-if="vm.formErrors.instructorName">{{ vm.formErrors.instructorName }}</span>
+          </div>
+          <div class="field" ng-class="{ 'has-error': vm.formErrors.startDate }">
+            <label for="startDate">Start date</label>
+            <input id="startDate" type="date" ng-model="vm.form.startDate" />
+            <span class="field-error" ng-if="vm.formErrors.startDate">{{ vm.formErrors.startDate }}</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field" ng-class="{ 'has-error': vm.formErrors.credits }">
+            <label for="credits">Credits</label>
+            <input id="credits" type="number" min="1" max="10" ng-model="vm.form.credits" />
+            <span class="field-error" ng-if="vm.formErrors.credits">{{ vm.formErrors.credits }}</span>
+          </div>
+          <div class="field" ng-class="{ 'has-error': vm.formErrors.capacity }">
+            <label for="capacity">Capacity (seats)</label>
+            <input id="capacity" type="number" min="1" max="500" ng-model="vm.form.capacity" />
+            <span class="field-error" ng-if="vm.formErrors.capacity">{{ vm.formErrors.capacity }}</span>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" ng-click="vm.closeForm()" ng-disabled="vm.saving">Cancel</button>
+      <button id="save-course-button" type="submit" form="course-form" class="btn btn-primary" ng-disabled="vm.saving">
+        {{ vm.saving ? 'Saving…' : (vm.editing.courseId ? 'Save changes' : 'Create course') }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirmation (Teachers only) -->
+<div class="modal-backdrop" ng-if="vm.canManage && vm.deleting" ng-mousedown="$event.target === $event.currentTarget && vm.cancelDelete()">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width: 460px;">
+    <div class="modal-header">
+      <div><h2>Delete course?</h2></div>
+      <button type="button" class="icon-btn" aria-label="Close" ng-click="vm.cancelDelete()">×</button>
+    </div>
+    <div class="modal-body">
+      <p>“{{ vm.deleting.courseCode }} — {{ vm.deleting.title }}” will be permanently removed. This cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" ng-click="vm.cancelDelete()" ng-disabled="vm.busyDelete">Cancel</button>
+      <button id="confirm-delete-button" type="button" class="btn btn-danger" ng-click="vm.confirmDelete()" ng-disabled="vm.busyDelete">
+        {{ vm.busyDelete ? 'Deleting…' : 'Delete' }}
+      </button>
+    </div>
+  </div>
+</div>

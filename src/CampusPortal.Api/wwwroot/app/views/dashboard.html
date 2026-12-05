@@ -1,0 +1,72 @@
+<section class="page-hero">
+  <div>
+    <p class="eyebrow">Dashboard</p>
+    <h1 id="welcome-heading">{{ vm.greeting }}, {{ vm.user.fullName }}</h1>
+    <p class="muted" ng-if="vm.isTeacher">You can create, update and remove course records across all departments.</p>
+    <p class="muted" ng-if="!vm.isTeacher">You have read-only access to the course catalogue and departments.</p>
+  </div>
+  <span id="user-role" class="role-badge" ng-class="vm.isTeacher ? 'role-teacher' : 'role-student'">
+    {{ vm.isTeacher ? 'Teacher · Full access' : 'Student · Read only' }}
+  </span>
+</section>
+
+<div class="alert alert-error" role="alert" ng-if="vm.error">{{ vm.error }}</div>
+<div class="spinner-wrap" role="status" ng-if="vm.loading"><span class="spinner" aria-hidden="true"></span><span>Loading dashboard…</span></div>
+
+<div ng-if="vm.stats">
+  <div class="stat-grid">
+    <div class="stat-card stat-navy">
+      <div class="stat-label">Courses offered</div>
+      <div class="stat-value">{{ vm.stats.totalCourses }}</div>
+      <div class="stat-hint">Across all departments</div>
+    </div>
+    <div class="stat-card stat-gold">
+      <div class="stat-label">Departments</div>
+      <div class="stat-value">{{ vm.stats.totalDepartments }}</div>
+      <div class="stat-hint">Academic units</div>
+    </div>
+    <div class="stat-card stat-green">
+      <div class="stat-label">Total seats</div>
+      <div class="stat-value">{{ vm.stats.totalCapacity | number }}</div>
+      <div class="stat-hint">Combined capacity</div>
+    </div>
+    <div class="stat-card stat-slate">
+      <div class="stat-label">Registered users</div>
+      <div class="stat-value">{{ vm.stats.totalTeachers + vm.stats.totalStudents }}</div>
+      <div class="stat-hint">{{ vm.stats.totalTeachers }} teachers · {{ vm.stats.totalStudents }} students</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Courses by department</h2>
+        <a href="departments" class="link">View all</a>
+      </div>
+      <ul class="bar-list">
+        <li ng-repeat="d in vm.stats.departments track by d.departmentId">
+          <div class="bar-label"><span>{{ d.name }}</span><span class="muted">{{ d.courseCount }}</span></div>
+          <div class="bar-track"><div class="bar-fill" ng-style="{ width: vm.barWidth(d) }"></div></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Upcoming courses</h2>
+        <a href="courses" class="link">Open catalogue</a>
+      </div>
+      <p class="muted" ng-if="!vm.stats.upcomingCourses.length">No upcoming courses scheduled.</p>
+      <ul class="upcoming-list" ng-if="vm.stats.upcomingCourses.length">
+        <li ng-repeat="c in vm.stats.upcomingCourses track by c.courseId">
+          <span class="code-chip">{{ c.courseCode }}</span>
+          <div class="upcoming-main">
+            <div class="cell-title">{{ c.title }}</div>
+            <div class="cell-sub">{{ c.instructorName }} · {{ c.departmentName }}</div>
+          </div>
+          <span class="date-pill">{{ c.startDate | cpDate }}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>

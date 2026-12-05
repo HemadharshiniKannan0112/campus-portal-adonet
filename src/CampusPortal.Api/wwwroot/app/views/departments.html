@@ -1,0 +1,24 @@
+<section class="page-hero">
+  <div>
+    <p class="eyebrow">Organisation</p>
+    <h1>Departments</h1>
+    <p class="muted">Academic departments and the courses each one offers.</p>
+  </div>
+</section>
+
+<div class="alert alert-error" role="alert" ng-if="vm.error">{{ vm.error }}</div>
+<div class="spinner-wrap" role="status" ng-if="!vm.departments && !vm.error"><span class="spinner" aria-hidden="true"></span><span>Loading departments…</span></div>
+
+<div class="dept-grid" ng-if="vm.departments">
+  <article class="dept-card" ng-repeat="d in vm.departments track by d.departmentId">
+    <div class="dept-card-head">
+      <span class="dept-code">{{ d.code }}</span>
+      <h3>{{ d.name }}</h3>
+    </div>
+    <p class="muted">{{ d.description }}</p>
+    <div class="dept-metrics">
+      <div><strong>{{ d.courseCount }}</strong><span>Courses</span></div>
+      <div><strong>{{ d.totalCredits }}</strong><span>Credits</span></div>
+    </div>
+  </article>
+</div>

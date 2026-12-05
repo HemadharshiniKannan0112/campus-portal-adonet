@@ -1,0 +1,16 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+logs/
+
+# Node (Karma / Jasmine test runner)
+client-tests/node_modules/
+client-tests/coverage/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" ng-app="campusPortal" ng-strict-di>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Campus Portal - course records management (ADO.NET + AngularJS)" />
+  <base href="/" />
+  <title>Campus Portal</title>
+  <link rel="icon" type="image/svg+xml" href="img/crest.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body ng-controller="ShellController as shell">
+
+  <div ng-class="{ 'app-shell': shell.showChrome() }" ng-cloak>
+    <!-- Top navigation: only on signed-in pages -->
+    <header class="topbar" ng-if="shell.showChrome()">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="img/crest.svg" width="36" height="36" alt="" class="crest" />
+          <div>
+            <div class="brand-name">Campus Portal</div>
+            <div class="brand-sub">{{ shell.edition }}</div>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Main">
+          <a id="nav-dashboard" href="dashboard" ng-class="{ active: shell.isActive('/dashboard') }">Dashboard</a>
+          <a id="nav-courses" href="courses" ng-class="{ active: shell.isActive('/courses') }">Courses</a>
+          <a id="nav-departments" href="departments" ng-class="{ active: shell.isActive('/departments') }">Departments</a>
+        </nav>
+
+        <div class="user-area">
+          <div class="avatar" aria-hidden="true">{{ shell.user().fullName | initials }}</div>
+          <div class="user-meta">
+            <span id="user-name" class="user-name">{{ shell.user().fullName }}</span>
+            <span class="user-role-text">{{ shell.user().designation }}</span>
+          </div>
+          <button id="logout-button" type="button" class="btn btn-ghost-light" ng-click="shell.logout()">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main ng-class="{ page: shell.showChrome() }">
+      <div ng-view></div>
+    </main>
+
+    <footer class="footer" ng-if="shell.showChrome()">
+      Campus Portal · ASP.NET Core Web API · ADO.NET · SQL Server · AngularJS
+    </footer>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-stack" aria-live="polite">
+    <div class="toast" ng-repeat="t in shell.toasts track by t.id" ng-class="'toast-' + t.type" role="status">
+      <span class="toast-dot" aria-hidden="true"></span>{{ t.message }}
+    </div>
+  </div>
+
+  <!-- AngularJS 1.8.3 (vendored, works offline) -->
+  <script src="lib/angular.min.js"></script>
+  <script src="lib/angular-route.min.js"></script>
+
+  <!-- Application -->
+  <script src="app/app.module.js"></script>
+  <script src="app/app.config.js"></script>
+  <script src="app/core/session.service.js"></script>
+  <script src="app/core/auth.interceptor.js"></script>
+  <script src="app/core/api-errors.service.js"></script>
+  <script src="app/core/toast.service.js"></script>
+  <script src="app/core/filters.js"></script>
+  <script src="app/services/auth.service.js"></script>
+  <script src="app/services/course.service.js"></script>
+  <script src="app/services/department.service.js"></script>
+  <script src="app/directives/cp-require-role.directive.js"></script>
+  <script src="app/controllers/shell.controller.js"></script>
+  <script src="app/controllers/login.controller.js"></script>
+  <script src="app/controllers/register.controller.js"></script>
+  <script src="app/controllers/dashboard.controller.js"></script>
+  <script src="app/controllers/courses.controller.js"></script>
+  <script src="app/controllers/departments.controller.js"></script>
+</body>
+</html>

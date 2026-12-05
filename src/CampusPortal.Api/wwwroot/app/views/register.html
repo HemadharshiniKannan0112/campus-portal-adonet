@@ -1,0 +1,57 @@
+<div class="auth-shell">
+  <div ng-include="'app/views/partials/auth-aside.html'" class="auth-aside-host"></div>
+  <section class="auth-main">
+    <div class="auth-card">
+      <h2 class="auth-title">Create your account</h2>
+      <p class="muted">Register as a Student (read access) or a Teacher (full record management).</p>
+      <div id="register-error" class="alert alert-error" role="alert" ng-if="vm.error">{{ vm.error }}</div>
+
+      <form name="registerForm" class="stack" ng-submit="vm.submit()" novalidate>
+        <fieldset class="designation-picker">
+          <legend>Designation</legend>
+          <label ng-repeat="d in vm.designations" class="designation-option"
+                 ng-class="{ selected: vm.form.designation === d.value }" for="designation-{{ d.value | lowercase }}">
+            <input id="designation-{{ d.value | lowercase }}" type="radio" name="designation"
+                   ng-value="d.value" ng-model="vm.form.designation" />
+            <span class="designation-name">{{ d.value }}</span>
+            <span class="designation-desc">{{ d.description }}</span>
+          </label>
+        </fieldset>
+
+        <div class="field" ng-class="{ 'has-error': vm.errors.fullName }">
+          <label for="fullName">Full name</label>
+          <input id="fullName" ng-model="vm.form.fullName" placeholder="e.g. Anita Desai" maxlength="100" />
+          <span class="field-error" ng-if="vm.errors.fullName">{{ vm.errors.fullName }}</span>
+        </div>
+        <div class="grid-2">
+          <div class="field" ng-class="{ 'has-error': vm.errors.dateOfBirth }">
+            <label for="dateOfBirth">Date of birth</label>
+            <input id="dateOfBirth" type="date" ng-model="vm.form.dateOfBirth" max="{{ vm.maxDate }}" />
+            <span class="field-error" ng-if="vm.errors.dateOfBirth">{{ vm.errors.dateOfBirth }}</span>
+          </div>
+          <div class="field" ng-class="{ 'has-error': vm.errors.email }">
+            <label for="email">Email (used to sign in)</label>
+            <input id="email" type="email" ng-model="vm.form.email" placeholder="name@campus.edu" />
+            <span class="field-error" ng-if="vm.errors.email">{{ vm.errors.email }}</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field" ng-class="{ 'has-error': vm.errors.password }">
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="new-password" ng-model="vm.form.password" />
+            <span class="field-error" ng-if="vm.errors.password">{{ vm.errors.password }}</span>
+          </div>
+          <div class="field" ng-class="{ 'has-error': vm.errors.confirmPassword }">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" type="password" autocomplete="new-password" ng-model="vm.form.confirmPassword" />
+            <span class="field-error" ng-if="vm.errors.confirmPassword">{{ vm.errors.confirmPassword }}</span>
+          </div>
+        </div>
+        <button id="register-button" type="submit" class="btn btn-primary btn-block" ng-disabled="vm.busy">
+          {{ vm.busy ? 'Creating account…' : 'Create account' }}
+        </button>
+      </form>
+      <p class="auth-switch">Already registered? <a id="login-link" href="login">Sign in</a></p>
+    </div>
+  </section>
+</div>

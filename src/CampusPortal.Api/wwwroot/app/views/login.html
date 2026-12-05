@@ -1,0 +1,37 @@
+<div class="auth-shell">
+  <div ng-include="'app/views/partials/auth-aside.html'" class="auth-aside-host"></div>
+  <section class="auth-main">
+    <div class="auth-card">
+      <h2 class="auth-title">Sign in</h2>
+      <p class="muted">Welcome back. Use the email you registered with.</p>
+
+      <div id="logout-message" class="alert alert-info" role="status" ng-if="vm.loggedOut">You have been signed out successfully.</div>
+      <div class="alert alert-info" role="status" ng-if="vm.expired">Your session has expired. Please sign in again.</div>
+      <div id="login-error" class="alert alert-error" role="alert" ng-if="vm.error">{{ vm.error }}</div>
+
+      <form name="loginForm" class="stack" ng-submit="vm.submit()" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="username" ng-model="vm.email" placeholder="name@campus.edu" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" ng-model="vm.password" placeholder="••••••••" />
+        </div>
+        <button id="login-button" type="submit" class="btn btn-primary btn-block" ng-disabled="vm.busy">
+          {{ vm.busy ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        New to Campus Portal? <a id="register-link" href="register">Create an account</a>
+      </p>
+
+      <div class="demo-box">
+        <div class="demo-title">Demo accounts</div>
+        <div><strong>Teacher:</strong> teacher@campus.edu · Teacher@123</div>
+        <div><strong>Student:</strong> student@campus.edu · Student@123</div>
+      </div>
+    </div>
+  </section>
+</div>

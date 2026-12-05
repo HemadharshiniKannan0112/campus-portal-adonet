@@ -1,0 +1,36 @@
+@host = https://localhost:44387
+
+### Login as the seeded Teacher
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "teacher@campus.edu", "password": "Teacher@123" }
+
+### Paste the token from the response below
+@token = paste-token-here
+
+### List courses (Student or Teacher)
+GET {{host}}/api/courses?search=data
+Authorization: Bearer {{token}}
+
+### Create a course (Teacher only)
+POST {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "courseCode": "CSE330", "title": "Cloud Computing", "description": "Azure fundamentals", "credits": 3, "capacity": 60, "instructorName": "Dr. Meera Raman", "startDate": "2027-02-01", "departmentId": 1 }
+
+### Update a course (Teacher only) - change the id to an existing course
+PUT {{host}}/api/courses/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "courseCode": "CSE101", "title": "Introduction to Programming (C#)", "description": "Updated syllabus", "credits": 4, "capacity": 120, "instructorName": "Dr. Meera Raman", "startDate": "2027-01-11", "departmentId": 1 }
+
+### Delete a course (Teacher only)
+DELETE {{host}}/api/courses/8
+Authorization: Bearer {{token}}
+
+### Departments with course statistics (SqlDataAdapter + DataSet)
+GET {{host}}/api/departments
+Authorization: Bearer {{token}}
